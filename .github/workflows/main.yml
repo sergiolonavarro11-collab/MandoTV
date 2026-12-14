@@ -18,6 +18,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
       - name: Descomprimir ZIP
         run: |
           for f in *.zip; do unzip -o "$f" -d proyecto; done
@@ -27,6 +31,7 @@ jobs:
       - name: Compilar APK
         run: |
           cd "$PROJ_DIR"
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           chmod +x android/gradlew 2>/dev/null || true
           if [ -f "build-apk.sh" ]; then
             sed -i '/adb /d' build-apk.sh
@@ -34,7 +39,7 @@ jobs:
           else
             npm install
             npm run build
-            cd android && ./gradlew assembleDebug
+            cd android && gradle assembleDebug
           fi
 
       - name: Subir APK compilado
